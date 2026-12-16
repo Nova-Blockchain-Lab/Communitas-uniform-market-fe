@@ -1,5 +1,15 @@
 # WattSwap frontend (Communitas-uniform-market-fe)
 
+**Branch `legacy-l3`: permanent read-only archive of COMMUNITAS v1 on the Nova Cidade L3.
+Never merge it into main.** Served by Vercel project `communitas-legacy`
+(https://communitas-legacy.vercel.app), production branch `legacy-l3`. Differences from main
+(Dec 2026, when main moved to the Nova Cidade L2): every L3 URL points at
+`https://wattswap.novaims.unl.pt/` (RPC on POST, Blockscout explorer and `/api`, `/api/v2`),
+a fixed archive banner in `_app.tsx` (height `--banner-height` in `globals.css`, which also
+offsets `body` and `header`), "v1 archive" page titles, and the faucet is closed:
+`/api/faucet` returns 410, `/faucet` shows a notice, the faucet links are gone. The rest of
+this file describes main as it was at the fork; the faucet section is history.
+
 Next.js Pages Router app for an on-chain energy bidding market. Buyers post bids and
 sellers post asks per hourly delivery slot; the contract clears matched orders. Portugal,
 Spain, Italy and Denmark each have their own `EnergyBiddingMarket` contract on Nova Cidade.
@@ -95,7 +105,8 @@ No local Node 24 on the dev Mac: run the toolchain as
 ## Chains
 
 - **Nova Cidade (default)**: chainId `93735000855` / `0x15d30a9b17`, RPC
-  `https://testnet.novaims.unl.pt/`, explorer `https://testnet.explorer.novaims.unl.pt/`.
+  `https://wattswap.novaims.unl.pt/`, explorer `https://wattswap.novaims.unl.pt/` (on main before Dec 2026:
+  `testnet.novaims.unl.pt` and `testnet.explorer.novaims.unl.pt`).
   Defined in `src/config/chains.ts` from `constants/outputInfo.json`. Hosts every
   `EnergyBiddingMarket` contract.
 - **Arbitrum Sepolia (parent)**: chainId `421614`. Origin chain for the deposit flow.
@@ -120,14 +131,14 @@ and wagmi's injected connector pass `chain.rpcUrls.default.http[0]` to the walle
 
 | Surface | Path | Endpoint |
 |---|---|---|
-| Reads on Nova Cidade (market, NFT tab `useReadContract`) | wagmi transport | `https://testnet.novaims.unl.pt/` |
+| Reads on Nova Cidade (market, NFT tab `useReadContract`) | wagmi transport | `https://wattswap.novaims.unl.pt/` |
 | Reads on Arbitrum Sepolia | wagmi transport | `fallback([keyed, public arb RPC])`, AppKit appends Reown's RPC |
 | Bridge and NFT bridge `l1Provider` | `src/config/providers.ts` ethers | `ARBITRUM_SEPOLIA_RPC` (keyed, else public), no failover |
-| Bridge and NFT bridge `l2Provider` | `src/config/providers.ts` ethers | `https://testnet.novaims.unl.pt/` |
+| Bridge and NFT bridge `l2Provider` | `src/config/providers.ts` ethers | `https://wattswap.novaims.unl.pt/` |
 | Bridge gas reads (base fee, deposit `estimateGas`) | `gasOverrides` in `SubmitButton` | `l1Provider` for deposits, `l2Provider` for withdrawals, never the wallet |
 | Orbit SDK registration | `providers.ts` at module load | none: `confirmPeriodBlocks` (150, read once from the rollup) lives in `outputInfo.json` |
-| Market trade history (Trades tab, dashboard) | `useTradeData` viem client | Blockscout API, falls back to `https://testnet.novaims.unl.pt/` |
-| Faucet API (server) | `api/faucet.ts` | `ARBITRUM_SEPOLIA_RPC_URL` (server-only), else public; Nova via `testnet.novaims.unl.pt` |
+| Market trade history (Trades tab, dashboard) | `useTradeData` viem client | Blockscout API, falls back to `https://wattswap.novaims.unl.pt/` |
+| Faucet API (server) | `api/faucet.ts` | none: returns 410 on this branch |
 | Sending a transaction | the user's wallet | MetaMask's own RPC, not the app's |
 
 ### Bridge deposit failed with `-32005 Request is being rate limited` (Aug 2026)

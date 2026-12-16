@@ -10,8 +10,8 @@
     "chainId": 93735000855,
     "parentChainId": 421614,
     "confirmPeriodBlocks": 150,
-    "rpcUrl": "https://testnet.novaims.unl.pt/",
-    "explorerUrl": "https://testnet.explorer.novaims.unl.pt/",
+    "rpcUrl": "https://wattswap.novaims.unl.pt/",
+    "explorerUrl": "https://wattswap.novaims.unl.pt/",
     "nativeToken": "0x0000000000000000000000000000000000000000"
   },
   "coreContracts": {

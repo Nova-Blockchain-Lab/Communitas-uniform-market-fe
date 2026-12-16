@@ -1,4 +1,4 @@
-const BLOCKSCOUT_PROXY = "https://testnet.explorer.novaims.unl.pt/api";
+const BLOCKSCOUT_PROXY = "https://wattswap.novaims.unl.pt/api";
 
 interface BlockscoutLog {
   address: string;

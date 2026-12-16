@@ -17,8 +17,7 @@ export default function Document() {
         <meta name="format-detection" content="telephone=no" />
 
         {/* DNS prefetch for RPC & explorer used at runtime */}
-        <link rel="dns-prefetch" href="https://testnet.novaims.unl.pt" />
-        <link rel="dns-prefetch" href="https://testnet.explorer.novaims.unl.pt" />
+        <link rel="dns-prefetch" href="https://wattswap.novaims.unl.pt" />
 
         {/* SEO */}
         <meta

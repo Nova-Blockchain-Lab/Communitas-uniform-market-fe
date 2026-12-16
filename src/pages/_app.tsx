@@ -53,8 +53,23 @@ export default function App({ Component, pageProps }: AppProps) {
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover"
         />
-        <title>WattSwap | Community Energy Trading</title>
+        <title>COMMUNITAS v1 archive (Nova Cidade L3)</title>
       </Head>
+      {/* Legacy archive banner. Height comes from --banner-height in globals.css. */}
+      <div
+        role="note"
+        className="fixed inset-x-0 top-0 z-50 flex items-center justify-center overflow-hidden px-3 text-center text-xs leading-4 bg-amber-950 text-amber-100 border-b border-amber-700/50"
+        style={{ height: "var(--banner-height)" }}
+      >
+        <p>
+          Archive: COMMUNITAS v1 on the Nova Cidade L3.
+          <span className="hidden lg:inline"> This page shows the history of the first deployment.</span>{" "}
+          The live markets are at{" "}
+          <a href="https://wattswap.vercel.app" className="font-semibold underline">
+            wattswap.vercel.app
+          </a>
+        </p>
+      </div>
       <style jsx global>{`
         :root {
           --font-base: ${inter.style.fontFamily}, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

@@ -1,7 +1,7 @@
 import React, { useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, type PanInfo } from "motion/react";
-import { X, ArrowRight, Droplets, Zap, Wallet } from "lucide-react";
+import { X, ArrowRight, Zap, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useAccount } from "wagmi";
 
@@ -314,7 +314,7 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
               <RegionDropdownList />
             </div>
 
-            {/* Bridge & Faucet links */}
+            {/* Bridge link */}
             <div
               className="px-5 py-4 shrink-0 space-y-2"
               style={{ borderTop: "1px solid var(--color-border)" }}
@@ -336,24 +336,6 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
               >
                 Bridge
                 <ArrowRight size={14} />
-              </Link>
-              <Link
-                href="/faucet"
-                onClick={onClose}
-                className="
-                  flex items-center justify-center gap-2 w-full
-                  px-4 py-3 min-h-[48px]
-                  text-cyan-400 text-sm font-medium
-                  rounded-lg border border-cyan-500/20
-                  bg-cyan-500/[0.08]
-                  hover:bg-cyan-500/[0.15] hover:border-cyan-500/30
-                  active:scale-[0.98]
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/50
-                  transition-all duration-200
-                "
-              >
-                <Droplets size={14} />
-                Faucet
               </Link>
             </div>
           </motion.div>

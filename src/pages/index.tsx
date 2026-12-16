@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, Droplets, Menu } from "lucide-react";
+import { ArrowRight, Menu } from "lucide-react";
 
 import styles from "@/styles/Home.module.css";
 import Slider from "@/components/common/Slider";
@@ -49,7 +49,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>COMMUNITAS Energy Market</title>
+        <title>COMMUNITAS v1 archive (Nova Cidade L3)</title>
         <meta
           name="description"
           content="Trade energy on the blockchain. Buy, sell, and manage your energy assets."
@@ -98,22 +98,6 @@ export default function Home() {
             >
               Bridge
               <ArrowRight size={14} />
-            </Link>
-
-            {/* Faucet Link (lg+ desktop) */}
-            <Link
-              href="/faucet"
-              className="
-                hidden lg:flex items-center gap-1.5
-                px-3 py-2
-                text-cyan-400/80 text-xs font-medium tracking-wide
-                rounded-lg
-                hover:text-cyan-300 hover:bg-cyan-500/10
-                transition-all duration-200
-              "
-            >
-              <Droplets size={13} />
-              Faucet
             </Link>
 
             {/* Wallet Buttons */}

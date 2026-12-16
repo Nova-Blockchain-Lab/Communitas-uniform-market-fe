@@ -1,8 +1,7 @@
 import Head from "next/head";
-import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Clock, Droplets, Layers } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Clock, Layers } from "lucide-react";
 
 import SubPageLayout from "@/components/common/SubPageLayout";
 import BridgeBox from "@/components/bridge/BridgeBox";
@@ -53,7 +52,7 @@ export default function Bridge() {
   return (
     <>
       <Head>
-        <title>Nova Cidade Bridge | COMMUNITAS</title>
+        <title>Nova Cidade L3 Bridge | COMMUNITAS v1 archive</title>
         <meta
           name="description"
           content="Bridge ETH between Arbitrum and Nova Cidade networks"
@@ -61,18 +60,7 @@ export default function Bridge() {
         <link rel="icon" href="/Logo-NovaCidade.svg" />
       </Head>
 
-      <SubPageLayout
-        glow="from-emerald-950/30"
-        headerExtra={
-          <Link
-            href="/faucet"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 transition-colors text-sm font-medium min-h-[44px]"
-          >
-            <Droplets size={14} />
-            <span className="hidden sm:inline">Faucet</span>
-          </Link>
-        }
-      >
+      <SubPageLayout glow="from-emerald-950/30">
         {/* Bridge Diagram Hero */}
         <motion.div
           initial={heroEntrance}
