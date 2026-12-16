@@ -144,7 +144,7 @@ const typeConfig: Record<TransactionType, { icon: React.ReactNode; label: string
   bridge_withdraw: {
     icon: <ArrowDown size={24} />,
     label: "Bridge Withdrawal",
-    successMessage: "Withdrawal initiated! It can be claimed in about an hour.",
+    successMessage: "Withdrawal initiated! It can be claimed in about two hours.",
   },
   bridge_nft_l1: {
     icon: <ArrowUpDown size={24} />,
@@ -179,7 +179,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   // Every flow signs on the chain the wallet is on, so its explorer holds the tx.
-  const explorerUrl = (useAccount().chain?.blockExplorers?.default.url ?? "https://sepolia.arbiscan.io").replace(/\/$/, "");
+  const explorerUrl = (useAccount().chain?.blockExplorers?.default.url ?? "https://sepolia.etherscan.io").replace(/\/$/, "");
 
   // Body scroll lock when modal is open
   useEffect(() => {

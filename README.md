@@ -4,7 +4,8 @@ Frontend for the COMMUNITAS energy market, deployed at https://wattswap.vercel.a
 
 Buyers place bids and sellers place asks for hourly delivery slots on an
 `EnergyBiddingMarket` contract per region (Portugal, Spain, Italy, Denmark). The
-contracts run on Nova Cidade, an Arbitrum Orbit chain that settles to Arbitrum Sepolia.
+contracts run on Nova Cidade L2, an Arbitrum Orbit chain that settles to Ethereum Sepolia.
+The v1 market on the old Nova Cidade L3 is archived at https://communitas-legacy.vercel.app.
 The app also bridges ETH between the two chains, shows a small NFT collection and serves
 a password-protected testnet faucet at `/faucet`.
 

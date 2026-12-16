@@ -56,7 +56,7 @@ export default function Bridge() {
         <title>Nova Cidade Bridge | COMMUNITAS</title>
         <meta
           name="description"
-          content="Bridge ETH between Arbitrum and Nova Cidade networks"
+          content="Bridge ETH between Ethereum Sepolia and Nova Cidade networks"
         />
         <link rel="icon" href="/Logo-NovaCidade.svg" />
       </Head>
@@ -88,7 +88,7 @@ export default function Bridge() {
                 <Layers size={22} className="text-blue-400 hidden sm:block" />
               </div>
               <div className="text-center">
-                <p className="text-[11px] sm:text-xs font-semibold text-white">Arbitrum</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-white">Ethereum</p>
                 <p className="text-[10px] text-gray-500">L1 / Sepolia</p>
               </div>
             </div>
@@ -110,7 +110,7 @@ export default function Bridge() {
               </motion.div>
             </div>
 
-            {/* L3 Chain */}
+            {/* L2 Chain */}
             <div className="flex flex-col items-center gap-1.5 sm:gap-2">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center">
                 <Layers size={20} className="text-emerald-400 sm:hidden" />
@@ -118,7 +118,7 @@ export default function Bridge() {
               </div>
               <div className="text-center">
                 <p className="text-[11px] sm:text-xs font-semibold text-white">Nova Cidade</p>
-                <p className="text-[10px] text-gray-500">L3 / Orbit</p>
+                <p className="text-[10px] text-gray-500">L2 / Orbit</p>
               </div>
             </div>
           </div>
@@ -191,7 +191,7 @@ export default function Bridge() {
         {/* Footer */}
         <div className="mt-4 sm:mt-6 text-center">
           <p className="text-xs text-gray-600">
-            Bridge ETH between Arbitrum Sepolia and Nova Cidade
+            Bridge ETH between Ethereum Sepolia and Nova Cidade
           </p>
           <p className="text-xs text-gray-700 mt-1">
             Powered by Arbitrum Orbit

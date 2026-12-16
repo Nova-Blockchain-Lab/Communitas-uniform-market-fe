@@ -12,7 +12,7 @@ interface NetworkSelectorProps {
   onSelectNetwork: (network: number) => void;
 }
 
-const iconFor = (id: number) => (id === defaultChain.id ? "/Logo-NovaCidade.svg" : "/arbitrum-arb-logo.svg");
+const iconFor = (id: number) => (id === defaultChain.id ? "/Logo-NovaCidade.svg" : "/eth.png");
 
 const NetworkSelector: React.FC<NetworkSelectorProps> = ({ label, selectedNetwork, onSelectNetwork }) => {
   const { chains } = useConfig();

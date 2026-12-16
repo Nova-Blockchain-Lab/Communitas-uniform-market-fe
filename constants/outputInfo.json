@@ -1,47 +1,39 @@
 {
   "chainInfo": {
-    "chainName": "Nova Cidade Chain",
-    "minL2BaseFee": 10000000,
-    "networkFeeReceiver": "0xC8271089690f4335fc6F1B538f79e43C4C23A7C0",
-    "infrastructureFeeCollector": "0xC8271089690f4335fc6F1B538f79e43C4C23A7C0",
-    "batchPoster": "0x7502e2fcD1416648e4F2392B8F274C7f1e5b1081",
-    "staker": "0x4C5Ad2B353a1077aE7476bd132edb3C664180c1A",
-    "chainOwner": "0xC8271089690f4335fc6F1B538f79e43C4C23A7C0",
-    "chainId": 93735000855,
-    "parentChainId": 421614,
+    "chainName": "Nova Cidade L2",
+    "chainId": 93735011155,
+    "parentChainId": 11155111,
     "confirmPeriodBlocks": 150,
     "rpcUrl": "https://testnet.novaims.unl.pt/",
     "explorerUrl": "https://testnet.explorer.novaims.unl.pt/",
     "nativeToken": "0x0000000000000000000000000000000000000000"
   },
   "coreContracts": {
-    "rollup": "0xC93Cd03F1eaCdDa3fb2896E0fFf127A536610f97",
-    "inbox": "0xD454bF0AB63AA4E231f4ba7c0dAa88ef3e4d6cDe",
-    "outbox": "0x2744b7fD183a5913a6556A34e6aC21fDe51Ab729",
-    "adminProxy": "0x544c77E243cb69e76765074f2b7cD5328dCA7B10",
-    "sequencerInbox": "0xF1232169322c35b5579CCb8A10abae2504E8C3a5",
-    "bridge": "0x52af323E39A17C72D39c4CD7967Ad73618f0fE4a",
-    "utils": "0x7C100c97a54e2D309a194752Df2f66922A802be3",
-    "validatorWalletCreator": "0xFAd2C6Cb969Ab7B18d78BD63e512b650bb70B570"
+    "rollup": "0xf298eef934A6B9b95DB47E326388777c18f3527B",
+    "inbox": "0x757949d79f8525aA9fc182a386eb94bdEE29e518",
+    "outbox": "0x20707367D14dF6beA25a804764E0990E9BB95061",
+    "sequencerInbox": "0xb667e8e5C015a4a0318d7CbACA87A0E99B050884",
+    "bridge": "0x66F65c4FdAe1463Aa09D9d2b4fc7D40D693D9135",
+    "nativeToken": "0x0000000000000000000000000000000000000000"
   },
   "tokenBridgeContracts": {
     "l2Contracts": {
-      "customGateway": "0x0Ccf38fB9EB9054C332D1f42d6866f0e0052a11f",
-      "multicall": "0xce1CAd780c529e66e3aa6D952a1ED9A6447791c1",
-      "proxyAdmin": "0x0000000000000000000000000000000000000000",
-      "router": "0x578B351682e44c127f971dBE2dC3f5e0d1935A1b",
-      "standardGateway": "0xDbF555B7fBb3ec4845bf25b17610dDD2C2722659",
-      "weth": "0x980B62Da83eFf3D4576C647993b0c1D7faf17c73",
-      "wethGateway": "0x163759aEE3F6161F6b3aB27411b984976272573b"
+      "customGateway": "0x8b03dbbfb45EDD58B1D2CC7F9dfCd487bAD670B0",
+      "multicall": "0x73465577E9FD7Cd585E4270F23A9eBa99B92b6eD",
+      "proxyAdmin": "0xabda755917948a84A6EB3bBC81B6DBa47125CD34",
+      "router": "0x18Df87aF3d8C75913d8637CA27cE8963579551FB",
+      "standardGateway": "0x5Fe3d35415F215f6A21497Eb4a762CD57262678f",
+      "weth": "0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9",
+      "wethGateway": "0xC1b9bD1a50A031059A9d4865d0fDe84d439Ea42F"
     },
     "l3Contracts": {
-      "customGateway": "0xe4C707013f31077E394CaAf57c7FdC501fD798a4",
-      "multicall": "0x6acaAF1d9C6bfF687A948c5d3693983F1e902e3e",
-      "proxyAdmin": "0x3B71d8670eeE3a76B5fcBB01Ff01A66bf06aBe07",
-      "router": "0xf5AcDbF01523396F97FF6AFBAb89b4c6c8e0B131",
-      "standardGateway": "0xc141Be7539fDc081AC7D85F0B82CbE0f231ee12d",
-      "weth": "0xbc72c2d186C834F3fE3C2c76658A8309fbbdabaB",
-      "wethGateway": "0xB2EF3512002c7E4d299234B49824994eca9dB2f0"
+      "customGateway": "0xD421A8Fe7D1D56552aFe900a41Ae79F990ce6681",
+      "multicall": "0x367Fcb741B6B126CB0dA1e3e1fee74b4DBA2c6be",
+      "proxyAdmin": "0xC4a05daCC72DE2D2E1fB74535b05cC24C273e777",
+      "router": "0xDB23486f79aF57fa666179bd614c449c502113D0",
+      "standardGateway": "0x72540121827f5BF142Da9f22c7d8577aDaF5D0DA",
+      "weth": "0x309899E7A305d391791c93E106B0f283BCd0F0B0",
+      "wethGateway": "0x64fF42A1B7233f592b57541559a4C64BBd7B435F"
     }
   }
 }

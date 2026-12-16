@@ -1,18 +1,18 @@
 {
-  "93735000855": {
+  "93735011155": {
     "EnergyBiddingMarket": {
-      "Denmark": "0x7D019F2e6a99795d738CbD624EBD4DfFF55abF7A",
-      "Italy": "0x218Ac0dBDb9a2aC024AA96c39E4EE779976971D1",
-      "Spain": "0xd216C25649Bcf2F5de17bE68AD5AdC02a7E05998",
-      "Portugal": "0x03c5Ba0B27C74aE1dC1DF0Df682A7385e69Ff112"
+      "Denmark": "0xCa5EFAf23426eF288aEd6cAc9BfdcEfeB5Da059B",
+      "Italy": "0xEb092254aA44fB08215570016D8366d1D7F4710f",
+      "Spain": "0xb87ebadA400967d34c8eb61Ff26Fb40D16452CEF",
+      "Portugal": "0x74D1719c9BB25d8C1fbD51aA8553AB1508ac4c7E"
     },
     "CommunitasNFT": {
-      "General": "0x8EA4f4f0E8FCE999E31739752f0d217E3ED9cb28"
+      "General": "0xA1113682d0A5277864EB45706792Ea7b60f14969"
     }
   },
-  "421614": {
+  "11155111": {
     "CommunitasNFT": {
-      "General": "0xBdfC277437614DFE075DbF7723Ab814cC1A7CDAb"
+      "General": "0xA1113682d0A5277864EB45706792Ea7b60f14969"
     }
   }
 }

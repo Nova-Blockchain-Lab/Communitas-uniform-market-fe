@@ -8,34 +8,27 @@ import {
   isAddress,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { defineChain } from "viem";
-import { arbitrumSepolia } from "viem/chains";
-import { novaCidadeMainnet as novaCidade } from "@/config/chains";
+import { sepolia } from "viem/chains";
+import { novaCidadeMainnet as novaCidade, SEPOLIA_PRIORITY_FEE, SEPOLIA_PUBLIC_RPC } from "@/config/chains";
 
-/* ── Arbitrum Sepolia (parent chain, server-side) ──
+/* ── Ethereum Sepolia (parent chain, server-side) ──
  * Server-only var: a server request carries no Origin header, so the browser's
- * domain-restricted key would be rejected here. Unset: viem's public RPC. */
-const arbSepoliaRpc = process.env.ARBITRUM_SEPOLIA_RPC_URL;
-const arbitrumSepoliaChain = arbSepoliaRpc
-  ? defineChain({
-      ...arbitrumSepolia,
-      rpcUrls: { default: { http: [arbSepoliaRpc] } },
-    })
-  : arbitrumSepolia;
+ * domain-restricted key would be rejected here. Unset: the public RPC. */
+const sepoliaRpc = process.env.SEPOLIA_RPC_URL || SEPOLIA_PUBLIC_RPC;
 
-const ARB_EXPLORER = "https://sepolia.arbiscan.io";
+const SEPOLIA_EXPLORER = "https://sepolia.etherscan.io";
 const NOVA_EXPLORER = novaCidade.blockExplorers.default.url.replace(/\/$/, "");
 
 /* ── Amounts ── */
-// Nova Cidade L3: covers every market test (bids, asks, claims, clearing).
+// Nova Cidade L2: covers every market test (bids, asks, claims, clearing).
 const FAUCET_AMOUNT_NOVA = "0.01";
-// Arbitrum Sepolia: covers the two bridge-dependent tests (deposit + withdrawal
+// Ethereum Sepolia: covers the two bridge-dependent tests (deposit + withdrawal
 // claim). 0.001 ETH bridges across and ~0.0005 ETH covers gas on both legs.
-const FAUCET_AMOUNT_ARB = "0.0015";
+const FAUCET_AMOUNT_SEPOLIA = "0.0015";
 
 // Stop if the faucet wallet runs too low on either chain.
 const MIN_BALANCE_NOVA = parseEther("0.02");
-const MIN_BALANCE_ARB = parseEther("0.003");
+const MIN_BALANCE_SEPOLIA = parseEther("0.003");
 
 export default async function handler(
   req: NextApiRequest,
@@ -77,31 +70,31 @@ export default async function handler(
     );
 
     const novaTransport = http();
-    const arbTransport = http();
+    const sepoliaTransport = http(sepoliaRpc);
 
     const novaPublic = createPublicClient({
       chain: novaCidade,
       transport: novaTransport,
     });
-    const arbPublic = createPublicClient({
-      chain: arbitrumSepoliaChain,
-      transport: arbTransport,
+    const sepoliaPublic = createPublicClient({
+      chain: sepolia,
+      transport: sepoliaTransport,
     });
 
     /* ── Balance checks on both chains ── */
-    const [novaBalance, arbBalance] = await Promise.all([
+    const [novaBalance, sepoliaBalance] = await Promise.all([
       novaPublic.getBalance({ address: account.address }),
-      arbPublic.getBalance({ address: account.address }),
+      sepoliaPublic.getBalance({ address: account.address }),
     ]);
 
     if (novaBalance < MIN_BALANCE_NOVA) {
       return res.status(503).json({
-        error: `Faucet is low on Nova Cidade L3 (${formatEther(novaBalance)} ETH). Please contact the team.`,
+        error: `Faucet is low on Nova Cidade L2 (${formatEther(novaBalance)} ETH). Please contact the team.`,
       });
     }
-    if (arbBalance < MIN_BALANCE_ARB) {
+    if (sepoliaBalance < MIN_BALANCE_SEPOLIA) {
       return res.status(503).json({
-        error: `Faucet is low on Arbitrum Sepolia (${formatEther(arbBalance)} ETH). Please contact the team.`,
+        error: `Faucet is low on Ethereum Sepolia (${formatEther(sepoliaBalance)} ETH). Please contact the team.`,
       });
     }
 
@@ -110,30 +103,28 @@ export default async function handler(
       chain: novaCidade,
       transport: novaTransport,
     });
-    const arbWallet = createWalletClient({
+    const sepoliaWallet = createWalletClient({
       account,
-      chain: arbitrumSepoliaChain,
-      transport: arbTransport,
+      chain: sepolia,
+      transport: sepoliaTransport,
     });
 
-    /* ── Send on Nova Cidade L3 ── */
+    /* ── Send on Nova Cidade L2 ── */
     const novaHash = await novaWallet.sendTransaction({
       to,
       value: parseEther(FAUCET_AMOUNT_NOVA),
     });
 
-    /* ── Send on Arbitrum Sepolia ──
-     * Arbitrum Sepolia's base fee fluctuates within seconds; the default
-     * EIP-1559 estimate can land below the next block's base fee and revert
-     * with "max fee per gas less than block base fee". Apply a 5x base-fee
-     * buffer and a zero priority fee (the sequencer ignores tips). */
-    const arbBlock = await arbPublic.getBlock({ blockTag: "latest" });
-    const arbBaseFee = arbBlock.baseFeePerGas ?? 0n;
-    const arbHash = await arbWallet.sendTransaction({
+    /* ── Send on Ethereum Sepolia ──
+     * 5x base-fee buffer as in the bridge buttons, plus a non-zero tip: L1
+     * builders order by tip and may leave a zero-tip transaction out. */
+    const sepoliaBlock = await sepoliaPublic.getBlock({ blockTag: "latest" });
+    const sepoliaBaseFee = sepoliaBlock.baseFeePerGas ?? 0n;
+    const sepoliaHash = await sepoliaWallet.sendTransaction({
       to,
-      value: parseEther(FAUCET_AMOUNT_ARB),
-      maxPriorityFeePerGas: 0n,
-      maxFeePerGas: arbBaseFee * 5n,
+      value: parseEther(FAUCET_AMOUNT_SEPOLIA),
+      maxPriorityFeePerGas: SEPOLIA_PRIORITY_FEE,
+      maxFeePerGas: sepoliaBaseFee * 5n + SEPOLIA_PRIORITY_FEE,
     });
 
     return res.status(200).json({
@@ -143,16 +134,16 @@ export default async function handler(
       explorer: `${NOVA_EXPLORER}/tx/${novaHash}`,
       // Per-chain breakdown.
       novaCidade: {
-        chain: "Nova Cidade L3",
+        chain: "Nova Cidade L2",
         amount: FAUCET_AMOUNT_NOVA,
         hash: novaHash,
         explorer: `${NOVA_EXPLORER}/tx/${novaHash}`,
       },
-      arbitrumSepolia: {
-        chain: "Arbitrum Sepolia",
-        amount: FAUCET_AMOUNT_ARB,
-        hash: arbHash,
-        explorer: `${ARB_EXPLORER}/tx/${arbHash}`,
+      sepolia: {
+        chain: "Ethereum Sepolia",
+        amount: FAUCET_AMOUNT_SEPOLIA,
+        hash: sepoliaHash,
+        explorer: `${SEPOLIA_EXPLORER}/tx/${sepoliaHash}`,
       },
     });
   } catch (err: any) {

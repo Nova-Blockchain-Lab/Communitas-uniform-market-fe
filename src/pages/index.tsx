@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, Droplets, Menu } from "lucide-react";
+import { ArrowRight, Droplets, History, Menu } from "lucide-react";
 
 import styles from "@/styles/Home.module.css";
 import Slider from "@/components/common/Slider";
@@ -17,6 +17,7 @@ import ClaimBox from "@/components/market/ClaimBox";
 import EnergyDashboard from "@/components/market/dashboard/EnergyDashboard";
 import NFTBox from "@/components/nft/NFTBox";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { LEGACY_URL } from "@/config/constants";
 
 const PAGE_VARIANTS = {
   initial: { opacity: 0, y: 12 },
@@ -115,6 +116,24 @@ export default function Home() {
               <Droplets size={13} />
               Faucet
             </Link>
+
+            {/* v1 archive (old L3 market, lg+ desktop) */}
+            <a
+              href={LEGACY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="
+                hidden lg:flex items-center gap-1.5
+                px-3 py-2
+                text-amber-400/80 text-xs font-medium tracking-wide
+                rounded-lg
+                hover:text-amber-300 hover:bg-amber-500/10
+                transition-all duration-200
+              "
+            >
+              <History size={13} />
+              v1 archive
+            </a>
 
             {/* Wallet Buttons */}
             <div className={styles.buttons}>

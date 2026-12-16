@@ -5,7 +5,7 @@ import { EthBridger, EthDepositMessageStatus, getArbitrumNetwork } from "@arbitr
 import { motion } from "motion/react";
 import { useAccount, useSwitchChain } from "wagmi";
 
-import { defaultChain } from "@/config/chains";
+import { defaultChain, SEPOLIA_PRIORITY_FEE } from "@/config/chains";
 import { l1Provider, l2Provider } from "@/config/providers";
 import { useEthersSigner } from "@/utils/ethersHelper";
 import { useTransactionFeedback } from "@/hooks/useTransactionFeedback";
@@ -18,14 +18,16 @@ interface SubmitButtonProps {
 }
 
 /**
- * maxFeePerGas = 5x the latest base fee and no tip. The Arbitrum sequencer ignores tips, and
- * the ethers default (2x base fee) lands below the next block's base fee often enough to
- * revert with "max fee per gas less than block base fee" (bug of 2026-05-20). Read through
- * our own provider, not the wallet, whose shared RPC rate-limits (Aug 2026).
+ * maxFeePerGas = 5x the latest base fee plus the tip. The ethers default (2x base fee) landed
+ * below the next block's base fee often enough to revert with "max fee per gas less than
+ * block base fee" (bug of 2026-05-20). No tip on Nova Cidade (the Arbitrum sequencer ignores
+ * tips); deposits on Ethereum Sepolia pass SEPOLIA_PRIORITY_FEE, since L1 builders order by
+ * tip. Read through our own provider, not the wallet, whose shared RPC rate-limits (Aug 2026).
  */
-async function gasOverrides(provider: providers.Provider) {
+async function gasOverrides(provider: providers.Provider, tip = 0n) {
   const baseFee = (await provider.getBlock("latest")).baseFeePerGas ?? BigNumber.from(0);
-  return { maxFeePerGas: baseFee.mul(5), maxPriorityFeePerGas: BigNumber.from(0) };
+  const priority = BigNumber.from(tip.toString());
+  return { maxFeePerGas: baseFee.mul(5).add(priority), maxPriorityFeePerGas: priority };
 }
 
 const BUTTON_BASE = `
@@ -60,13 +62,13 @@ const SubmitButton: React.FC<SubmitButtonProps> = ({ originNetwork, amount, hasE
           overrides: await gasOverrides(l2Provider),
         });
         update({ hash: sent.hash, status: "confirming" });
-        // The withdrawal itself completes on Arbitrum after the challenge period.
+        // The withdrawal itself completes on Ethereum Sepolia after the challenge period.
         await sent.wait();
         return;
       }
 
       const overrides: Awaited<ReturnType<typeof gasOverrides>> & { gasLimit?: BigNumber } =
-        await gasOverrides(l1Provider);
+        await gasOverrides(l1Provider, SEPOLIA_PRIORITY_FEE);
       try {
         // Estimate on our RPC so ethers does not ask the wallet; getDepositRequest only encodes.
         const { txRequest } = await bridger.getDepositRequest({ amount: value, from: address });
@@ -111,14 +113,14 @@ const SubmitButton: React.FC<SubmitButtonProps> = ({ originNetwork, amount, hasE
       >
         {isSwitching ? SPINNER : <RefreshCw size={18} className="shrink-0" />}
         <span className="truncate">
-          {isSwitching ? "Switching..." : `Switch to ${isWithdrawal ? "Nova Cidade" : "Arbitrum"}`}
+          {isSwitching ? "Switching..." : `Switch to ${isWithdrawal ? "Nova Cidade" : "Sepolia"}`}
         </span>
       </motion.button>
     );
   }
 
   const isDisabled = tx.isBusy || !hasEnoughBalance || amount === 0n;
-  let label = isWithdrawal ? "Withdraw to Arbitrum" : "Deposit to Nova Cidade";
+  let label = isWithdrawal ? "Withdraw to Sepolia" : "Deposit to Nova Cidade";
   if (tx.status === "pending") label = "Confirm in Wallet...";
   else if (tx.status === "bridging") label = "Bridging...";
   else if (tx.isBusy) label = "Processing...";
@@ -150,7 +152,7 @@ const SubmitButton: React.FC<SubmitButtonProps> = ({ originNetwork, amount, hasE
       {isWithdrawal && (
         <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-400">
           <Clock size={14} className="shrink-0" />
-          <span>Withdrawals take about an hour due to the challenge period</span>
+          <span>Withdrawals take about two hours due to the challenge period</span>
         </div>
       )}
 

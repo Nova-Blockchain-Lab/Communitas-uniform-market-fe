@@ -32,7 +32,7 @@ interface FaucetResult {
   amount?: string;
   explorer?: string;
   novaCidade?: FaucetTx;
-  arbitrumSepolia?: FaucetTx;
+  sepolia?: FaucetTx;
   error?: string;
 }
 
@@ -121,7 +121,7 @@ export default function Faucet() {
         <title>Faucet | COMMUNITAS</title>
         <meta
           name="description"
-          content="Request testnet ETH on the Nova Cidade L3 chain"
+          content="Request testnet ETH on the Nova Cidade L2 chain"
         />
         <link rel="icon" href="/Logo-NovaCidade.svg" />
       </Head>
@@ -149,7 +149,7 @@ export default function Faucet() {
                 Nova Cidade Faucet
               </h1>
               <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Testnet ETH on Nova Cidade L3 and Arbitrum Sepolia
+                Testnet ETH on Nova Cidade L2 and Ethereum Sepolia
               </p>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function Faucet() {
               Request ETH
             </span>
             <span className="ml-auto text-[11px] text-gray-600 font-mono">
-              0.01 L3 + 0.0015 Arb / request
+              0.01 L2 + 0.0015 Sepolia / request
             </span>
           </div>
 
@@ -276,11 +276,11 @@ export default function Faucet() {
                         <span className="text-gray-400 font-medium">
                           0.01 ETH
                         </span>{" "}
-                        on Nova Cidade L3 for the market tests, and{" "}
+                        on Nova Cidade L2 for the market tests, and{" "}
                         <span className="text-gray-400 font-medium">
                           0.0015 ETH
                         </span>{" "}
-                        on Arbitrum Sepolia for the two bridge-dependent
+                        on Ethereum Sepolia for the two bridge-dependent
                         tests (deposit and withdrawal).
                       </p>
                     </div>
@@ -331,7 +331,7 @@ export default function Faucet() {
                   </div>
 
                   {/* Tx details — one block per chain */}
-                  {[result.novaCidade, result.arbitrumSepolia]
+                  {[result.novaCidade, result.sepolia]
                     .filter((tx): tx is FaucetTx => Boolean(tx?.hash))
                     .map((tx) => (
                       <div
@@ -439,7 +439,7 @@ export default function Faucet() {
         {/* Footer */}
         <div className="mt-4 sm:mt-6 text-center">
           <p className="text-xs text-gray-600">
-            Nova Cidade L3 Testnet Faucet
+            Nova Cidade L2 Testnet Faucet
           </p>
           <p className="text-xs text-gray-700 mt-1">
             Powered by Arbitrum Orbit

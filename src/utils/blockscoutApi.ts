@@ -1,4 +1,6 @@
-const BLOCKSCOUT_PROXY = "https://testnet.explorer.novaims.unl.pt/api";
+import outputInfo from "@/../constants/outputInfo.json";
+
+const BLOCKSCOUT_PROXY = `${outputInfo.chainInfo.explorerUrl.replace(/\/$/, "")}/api`;
 
 interface BlockscoutLog {
   address: string;
