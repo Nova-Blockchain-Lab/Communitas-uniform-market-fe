@@ -9,14 +9,14 @@ import ViewOnOpenseaButton from "@/components/nft/ViewOnOpenseaButton";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
 
 interface NFTCardProps {
-  isL3: boolean;
+  isL2: boolean;
   nft: NFTData | NFTDataWithStatus;
   refetchNFTs: () => void;
 }
 
 const NFTCard: React.FC<NFTCardProps> = memo(function NFTCard({
   nft,
-  isL3,
+  isL2,
   refetchNFTs,
 }) {
   const isPendingMessage = (nft as NFTDataWithStatus).hash !== undefined;
@@ -113,13 +113,13 @@ const NFTCard: React.FC<NFTCardProps> = memo(function NFTCard({
             md:group-hover:opacity-100 md:focus-within:opacity-100
           "
         >
-          {!isPendingMessage && !isL3 && (
+          {!isPendingMessage && !isL2 && (
             <>
               <BridgeNFTL1ToL2Button tokenId={nft.tokenId} refetchNFTs={refetchNFTs} />
               <ViewOnOpenseaButton tokenId={nft.tokenId} />
             </>
           )}
-          {!isPendingMessage && isL3 && (
+          {!isPendingMessage && isL2 && (
             <BridgeNFTL2ToL1Button nft={nft} refetchNFTs={refetchNFTs} />
           )}
           {isPendingMessage && (

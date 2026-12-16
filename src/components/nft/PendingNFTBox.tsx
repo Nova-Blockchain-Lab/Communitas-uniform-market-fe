@@ -184,7 +184,7 @@ const PendingNFTs: React.FC<PendingNFTsBoxProps> = ({ refetchNFTs }) => {
                 {actionableCount} NFT{actionableCount !== 1 ? "s" : ""} ready to execute
               </p>
               <p className="text-[10px] sm:text-xs text-emerald-400/70 leading-relaxed">
-                Switch to L1 (Arbitrum) and click Claim to complete the bridge.
+                Switch to L1 (Sepolia) and click Claim to complete the bridge.
               </p>
             </div>
           </motion.div>
@@ -206,7 +206,7 @@ const PendingNFTs: React.FC<PendingNFTsBoxProps> = ({ refetchNFTs }) => {
             className="flex flex-col min-w-0"
           >
             <NFTCard
-              isL3={false}
+              isL2={false}
               nft={nft}
               refetchNFTs={refetchAllNfts}
             />

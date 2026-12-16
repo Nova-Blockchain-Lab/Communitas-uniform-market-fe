@@ -4,7 +4,7 @@ import type outputInfo from "@/../constants/outputInfo.json";
 /** Build the Arbitrum SDK network entry for Nova Cidade from constants/outputInfo.json. */
 export const mapOrbitConfigToOrbitChain = (data: typeof outputInfo): ArbitrumNetwork => ({
     chainId: data.chainInfo.chainId,
-    // Read once from the rollup contract on Arbitrum Sepolia (it is 150) and stored in
+    // Read once from the rollup contract on Ethereum Sepolia (150 blocks, about 30 min) and stored in
     // outputInfo.json, so registering the chain needs no network call.
     confirmPeriodBlocks: data.chainInfo.confirmPeriodBlocks,
     ethBridge: {
@@ -15,7 +15,7 @@ export const mapOrbitConfigToOrbitChain = (data: typeof outputInfo): ArbitrumNet
         sequencerInbox: data.coreContracts.sequencerInbox,
     },
     isCustom: true,
-    isTestnet: false,
+    isTestnet: true,
     name: data.chainInfo.chainName,
     parentChainId: data.chainInfo.parentChainId,
     nativeToken: data.chainInfo.nativeToken,

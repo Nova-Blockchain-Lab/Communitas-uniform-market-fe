@@ -2,9 +2,11 @@
 
 Next.js Pages Router app for an on-chain energy bidding market. Buyers post bids and
 sellers post asks per hourly delivery slot; the contract clears matched orders. Portugal,
-Spain, Italy and Denmark each have their own `EnergyBiddingMarket` contract on Nova Cidade.
-The app also bridges ETH from Arbitrum Sepolia (L2) to Nova Cidade (L3) via Arbitrum Orbit,
+Spain, Italy and Denmark each have their own `EnergyBiddingMarket` contract on Nova Cidade L2.
+The app also bridges ETH between Ethereum Sepolia (L1) and Nova Cidade L2 via Arbitrum Orbit,
 carries an NFT tab, and serves a `/faucet` route. Deployed at https://wattswap.vercel.app.
+The header links to the read-only v1 archive of the old L3 market (`LEGACY_URL`,
+https://communitas-legacy.vercel.app).
 
 ## Tech stack
 
@@ -48,8 +50,8 @@ src/
 abi/            EnergyBiddingMarket.json, CommunitasNFT.json, CommunitasNFTL1.json,
                 CommunitasNFTL2.json
 constants/      addresses.json (per-chain, per-region contract addresses),
-                outputInfo.json (Nova Cidade chain meta, confirmPeriodBlocks, Orbit
-                core/token-bridge contracts)
+                outputInfo.json (getBridgeUiConfig output for the L2 plus
+                confirmPeriodBlocks; `l2Contracts` = Sepolia side, `l3Contracts` = L2 side)
 ```
 
 There are no barrel `index.ts` files: import each module by its path.
@@ -63,7 +65,7 @@ Package manager is npm (`package-lock.json`; there is no pnpm lockfile). Node.js
 pinned in `package.json` `engines`: Vercel stopped building with Node 20, and `engines`
 overrides the project setting on both Vercel projects (`communitas-bidding-market` serves
 wattswap.vercel.app, `communitas-uniform-market-fe` is a second deploy of the same repo).
-wattswap.novaims.unl.pt 301-redirects to wattswap.vercel.app (nginx on the urbanlab server).
+Since 12 Dec 2026 `wattswap.novaims.unl.pt` serves the old L3 (explorer and RPC), not this app.
 
 ```bash
 npm install
@@ -94,21 +96,35 @@ No local Node 24 on the dev Mac: run the toolchain as
 
 ## Chains
 
-- **Nova Cidade (default)**: chainId `93735000855` / `0x15d30a9b17`, RPC
-  `https://testnet.novaims.unl.pt/`, explorer `https://testnet.explorer.novaims.unl.pt/`.
-  Defined in `src/config/chains.ts` from `constants/outputInfo.json`. Hosts every
-  `EnergyBiddingMarket` contract.
-- **Arbitrum Sepolia (parent)**: chainId `421614`. Origin chain for the deposit flow.
-  `baseChain` is viem's stock `arbitrumSepolia` (its `rpcUrls.default` is the public RPC).
+Moved from the Nova Cidade L3 (chain `93735000855`, parent Arbitrum Sepolia) to a new L2 in
+Dec 2026 (branch `l2`). The L3 stays up read-only at `wattswap.novaims.unl.pt`; its market
+is archived at `LEGACY_URL`. Plan of record: `communitas/L2_MIGRATION_PLAN.md` (dev Mac).
 
-All browser-side Arbitrum Sepolia RPC use goes through `ARBITRUM_SEPOLIA_RPC` /
-`arbitrumSepoliaRpcUrls` in `src/config/chains.ts`, which read
-`NEXT_PUBLIC_ARBITRUM_SEPOLIA_RPC_URL` and fall back to the public
-`https://sepolia-rollup.arbitrum.io/rpc` when it is unset. Do not read `process.env` for an
-RPC anywhere else in client code. Next.js only inlines `NEXT_PUBLIC_*` into the client
-bundle, so a plain `process.env.FOO` in client code is `undefined` at runtime.
-`api/faucet.ts` imports `novaCidadeMainnet` from `src/config/chains.ts` rather than
-redefining it.
+- **Nova Cidade L2 (default)**: chainId `93735011155` / `0x15d30ac353`, RPC
+  `https://testnet.novaims.unl.pt/`, explorer `https://testnet.explorer.novaims.unl.pt/`
+  (both hostnames served the L3 until the switch of 16 Dec 2026). Arbitrum Orbit, BoLD,
+  AnyTrust, min base fee 100,000 wei. Defined in `src/config/chains.ts` from
+  `constants/outputInfo.json`. Hosts every `EnergyBiddingMarket` and the L2 NFT.
+- **Ethereum Sepolia (parent)**: chainId `11155111`. Origin chain for deposits and NFT
+  `bridgeToL2`. `baseChain` is viem's stock `sepolia`.
+
+Bridge timing: deposits arrive in about a minute. A withdrawal is claimable after about
+two hours (`CONFIRMATION_BUFFER_MINUTES = 130`): up to 60 min for the batch poster
+(max-delay 1h, it waits that long on a quiet chain), about 15 min to the BoLD assertion,
+about 53 min to its confirmation (`confirmPeriodBlocks` 150, measured on batch 2, 15 Dec).
+
+All browser-side Sepolia RPC use goes through `SEPOLIA_RPC` / `sepoliaRpcUrls` in
+`src/config/chains.ts`, which read `NEXT_PUBLIC_SEPOLIA_RPC_URL` and fall back to
+`https://ethereum-sepolia-rpc.publicnode.com` (CORS open). PublicNode caps `eth_getLogs` at
+50,000 blocks and keeps only about the last 10,000 blocks of logs; Tenderly's public gateway
+caps at 1,400 blocks; drpc and 1rpc at 100 and 50. So the deposit history
+(`getETHDepositsInfo`) reads its 190,000-block window (about 26 days) in 5,000-block chunks,
+newest first, and stops at the first chunk the RPC refuses: on the public RPC it shows
+about the last 1.5 days. Set a keyed `NEXT_PUBLIC_SEPOLIA_RPC_URL` for the full window. Do
+not read `process.env` for an RPC anywhere else in client code. Next.js only inlines
+`NEXT_PUBLIC_*` into the client bundle, so a plain `process.env.FOO` in client code is
+`undefined` at runtime. `api/faucet.ts` imports `novaCidadeMainnet` from
+`src/config/chains.ts` rather than redefining it.
 
 The keyed URL is deliberately kept out of the chain definition. AppKit's `switchNetwork`
 and wagmi's injected connector pass `chain.rpcUrls.default.http[0]` to the wallet in
@@ -120,15 +136,15 @@ and wagmi's injected connector pass `chain.rpcUrls.default.http[0]` to the walle
 
 | Surface | Path | Endpoint |
 |---|---|---|
-| Reads on Nova Cidade (market, NFT tab `useReadContract`) | wagmi transport | `https://testnet.novaims.unl.pt/` |
-| Reads on Arbitrum Sepolia | wagmi transport | `fallback([keyed, public arb RPC])`, AppKit appends Reown's RPC |
-| Bridge and NFT bridge `l1Provider` | `src/config/providers.ts` ethers | `ARBITRUM_SEPOLIA_RPC` (keyed, else public), no failover |
+| Reads on Nova Cidade L2 (market, NFT tab `useReadContract`) | wagmi transport | `https://testnet.novaims.unl.pt/` |
+| Reads on Sepolia | wagmi transport | `fallback([keyed, PublicNode])`, AppKit appends Reown's RPC |
+| Bridge and NFT bridge `l1Provider` | `src/config/providers.ts` ethers | `SEPOLIA_RPC` (keyed, else PublicNode), no failover |
 | Bridge and NFT bridge `l2Provider` | `src/config/providers.ts` ethers | `https://testnet.novaims.unl.pt/` |
 | Bridge gas reads (base fee, deposit `estimateGas`) | `gasOverrides` in `SubmitButton` | `l1Provider` for deposits, `l2Provider` for withdrawals, never the wallet |
 | Orbit SDK registration | `providers.ts` at module load | none: `confirmPeriodBlocks` (150, read once from the rollup) lives in `outputInfo.json` |
-| Market trade history (Trades tab, dashboard) | `useTradeData` viem client | Blockscout API, falls back to `https://testnet.novaims.unl.pt/` |
-| Faucet API (server) | `api/faucet.ts` | `ARBITRUM_SEPOLIA_RPC_URL` (server-only), else public; Nova via `testnet.novaims.unl.pt` |
-| Sending a transaction | the user's wallet | MetaMask's own RPC, not the app's |
+| Market trade history (Trades tab, dashboard) | `useTradeData` viem client | Blockscout API (`explorerUrl` + `/api`), falls back to the L2 RPC |
+| Faucet API (server) | `api/faucet.ts` | `SEPOLIA_RPC_URL` (server-only), else PublicNode; L2 via `testnet.novaims.unl.pt` |
+| Sending a transaction | the user's wallet | the wallet's own RPC, not the app's |
 
 ### Bridge deposit failed with `-32005 Request is being rate limited` (Aug 2026)
 
@@ -160,7 +176,7 @@ Notes:
 - `testnet.novaims.unl.pt` and `wattswap.novaims.unl.pt` are split-horizon: `10.10.2.57` on
   campus, `193.136.119.39` publicly. Both are the same box, so there is no second Nova Cidade
   endpoint to fall back to. `wagmi.ts` therefore uses a bare `http()` transport for Nova
-  Cidade and a `fallback()` only for Arbitrum Sepolia.
+  Cidade and a `fallback()` only for Sepolia.
 - Remaining single points of failure: the Nova Cidade node itself, and the
   `l1Provider` (a plain `StaticJsonRpcProvider`, no failover). Add a `FallbackProvider` there
   if Alchemy outages start affecting the NFT bridge.
@@ -172,13 +188,15 @@ Notes:
 | Variable | Side | Holds |
 |---|---|---|
 | `NEXT_PUBLIC_PROJECT_ID` | browser | Reown project ID (public, restrict domains in Reown) |
-| `NEXT_PUBLIC_ARBITRUM_SEPOLIA_RPC_URL` | browser | Arbitrum Sepolia RPC with a domain-restricted key. Optional, unset uses the public RPC |
-| `ARBITRUM_SEPOLIA_RPC_URL` | server | Arbitrum Sepolia RPC for `/api/faucet`, a key without a domain allowlist. Optional |
+| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | browser | Ethereum Sepolia RPC with a domain-restricted key. Optional, unset uses PublicNode |
+| `SEPOLIA_RPC_URL` | server | Sepolia RPC for `/api/faucet`, a key without a domain allowlist. Optional |
 | `FAUCET_PASSWORD` | server | `/faucet` password |
-| `FAUCET_PRIVATE_KEY` | server | faucet wallet key (also the batch poster) |
+| `FAUCET_PRIVATE_KEY` | server | faucet wallet key |
 
-Server-side vars must never carry the `NEXT_PUBLIC_` prefix. `NEXT_PUBLIC_INFURA_RPC` and
-`SKIP_PREFLIGHT_CHECK` are no longer read; delete them from Vercel and `.env`.
+Server-side vars must never carry the `NEXT_PUBLIC_` prefix. The `*ARBITRUM_SEPOLIA_RPC_URL`
+variables of the L3 build are no longer read (neither Vercel project had them set in Dec
+2026). On `communitas-bidding-market` all variables are production-only, so its preview
+builds have no Reown project ID and no faucet.
 
 Key exposure (Oct 2026): the old Alchemy key (`4Thn...`) was served in the client bundle via
 `NEXT_PUBLIC_INFURA_RPC` and was also committed in `.env` in `5336860` (on the public remote
@@ -190,23 +208,19 @@ burned. Older remote branches still track a `.env` holding only `NEXT_PUBLIC_PRO
 
 - Page `src/pages/faucet.tsx`, API `src/pages/api/faucet.ts`.
 - Each request sends two transactions from the same wallet
-  (`0x7502e2fcD1416648e4F2392B8F274C7f1e5b1081`):
-  0.01 ETH on Nova Cidade (`FAUCET_AMOUNT_NOVA`), which covers all market tests, and
-  0.0015 ETH on Arbitrum Sepolia (`FAUCET_AMOUNT_ARB`), which covers the two bridge-dependent
-  tests (TC09.01 deposit and the withdrawal claim). The Arb figure is 0.001 ETH to bridge plus
-  roughly 0.0005 ETH of gas headroom across both legs at a ~0.02 gwei base fee.
-- The Arb Sepolia send applies `maxFeePerGas = baseFee * 5` and `maxPriorityFeePerGas = 0`,
-  the same pattern as the bridge buttons, to avoid the "max fee per gas less than block base
-  fee" revert.
-- Min-balance guards: `MIN_BALANCE_NOVA = 0.02`, `MIN_BALANCE_ARB = 0.003`.
-- The response keeps the legacy `{hash, amount, explorer}` fields (Nova) and adds
-  `{novaCidade, arbitrumSepolia}` objects, each `{chain, amount, hash, explorer}`. The success
-  view renders one transaction block per chain with copy and explorer links.
-- Verified end to end 2026-06-02, both transactions confirmed on-chain (Nova `0x94b768…c4a0`,
-  Arb `0x9db393…f09d15`).
-- The faucet wallet is also the Nova Cidade **batch poster** (`batchPoster` in
-  `constants/outputInfo.json`). Draining it on Arbitrum Sepolia stops the chain posting
-  batches to the parent chain. Watch its Sepolia balance.
+  (`0x7502e2fcD1416648e4F2392B8F274C7f1e5b1081`, same key in both Vercel projects):
+  0.01 ETH on Nova Cidade L2 (`FAUCET_AMOUNT_NOVA`), which covers all market tests, and
+  0.0015 ETH on Ethereum Sepolia (`FAUCET_AMOUNT_SEPOLIA`), which covers the two
+  bridge-dependent tests (TC09.01 deposit and the withdrawal claim): 0.001 ETH to bridge
+  plus gas (a deposit estimates about 195k gas).
+- The Sepolia send uses `maxFeePerGas = baseFee * 5 + tip` and `maxPriorityFeePerGas =
+  SEPOLIA_PRIORITY_FEE` (0.1 gwei, `src/config/chains.ts`): L1 builders order by tip.
+- Min-balance guards: `MIN_BALANCE_NOVA = 0.02`, `MIN_BALANCE_SEPOLIA = 0.003`.
+- The response keeps the legacy `{hash, amount, explorer}` fields (L2) and adds
+  `{novaCidade, sepolia}` objects, each `{chain, amount, hash, explorer}` (L2 Blockscout,
+  Etherscan Sepolia). The success view renders one transaction block per chain.
+- `0x7502…1081` is also the L3's batch poster on Arbitrum Sepolia, but not the L2's
+  (`0x9aED…43f9`), so its Ethereum Sepolia and L2 balances do not affect batch posting.
 
 ## Conventions
 
@@ -231,11 +245,16 @@ burned. Older remote branches still track a `.env` holding only `NEXT_PUBLIC_PRO
 - `TransactionStatus` phases: `idle | pending | confirming | bridging | success | error`
   (`src/components/ui/TransactionModal.tsx`). The modal links to the explorer of the chain
   the wallet is on (`useAccount().chain`).
-- The wagmi default chain is Nova Cidade, so the wallet auto-switches there after
-  `Connect Wallet`. `/bridge` switches back to Arbitrum Sepolia for the deposit step.
-- Both bridge directions pass explicit gas overrides (`maxFeePerGas = baseFee * 5`,
-  `maxPriorityFeePerGas = 0`, the Arbitrum sequencer ignores tips) from `gasOverrides()` in
-  `SubmitButton.tsx`. Do not remove them, see the 2026-05-20 bug below.
+- The wagmi default chain is Nova Cidade L2, so the wallet auto-switches there after
+  `Connect Wallet`. `/bridge` switches back to Sepolia for the deposit step.
+- Both bridge directions pass explicit gas overrides from `gasOverrides()` in
+  `SubmitButton.tsx`: `maxFeePerGas = baseFee * 5 + tip`, tip 0 on the L2 (the sequencer
+  ignores tips) and `SEPOLIA_PRIORITY_FEE` for deposits on Sepolia. Do not remove them, see
+  the 2026-05-20 bug below.
+- NFT addresses: `constants/addresses.json` `CommunitasNFT.General` under `93735011155`
+  (CommunitasNFTL2) and `11155111` (CommunitasNFTL1); the pair from Communitas-nft-sc
+  055f256 has the same address on both chains. Every reader tolerates a missing or empty
+  entry.
 - Region and bridge network pickers are transparent native `<select>`s over a styled pill;
   the date bar opens the browser's date picker (`input.showPicker()`).
 - Lint: `npm run lint` reports no errors and no warnings. Keep it that way.
@@ -267,7 +286,7 @@ burned. Older remote branches still track a `.env` holding only `NEXT_PUBLIC_PRO
 
 ## Test cases
 
-TC09.01 connect wallet and bridge Arbitrum to Nova Cidade; TC09.02 place a bid;
+TC09.01 connect wallet and bridge Sepolia to Nova Cidade; TC09.02 place a bid;
 TC09.04 check bid result (Buyer Orders); TC09.06 claim refund (buyer); TC09.08 cancel bid
 order; TC09.10 dashboard / hourly energy data.
 
@@ -353,8 +372,8 @@ its calldata recorded.
     chart box (8 of 9 measured on Italy 2026-09-25 10:00), partly because motion dropped
     their `translateY(-100%)`. Bubbles were not reachable by keyboard.
 
-Open: the test wallet `0x7502…1081` has two claimable withdrawals (26 and 30 Aug 2026,
-0.0101 ETH total).
+Open: the test wallet `0x7502…1081` has two claimable withdrawals on the L3 (26 and 30 Aug
+2026, 0.0101 ETH total); this build cannot claim them (L2 config only).
 
 Fixed 2026-10-03: **trade lines and the Trades tab missed recent trades.** `useTradeData`
 asked Blockscout's `getLogs` from block 0, and Blockscout returns at most 1000 logs, oldest
@@ -364,7 +383,7 @@ bounds the query with Blockscout `getblocknobytime`: from the day's start to 6 h
 scan for Denmark on 2026-10-01, 09-29 and 08-15: identical counts (105, 3, 6). The RPC fallback
 scans from genesis, since blocks are made on activity and cannot be derived from time.
 
-## Verified end to end
+## Verified end to end (on the L3, before the L2 move; not yet repeated on the L2)
 
 Wallet connect through Reown AppKit to MetaMask; auto network switch to Nova Cidade after
 connect; manual switch back to Arbitrum Sepolia on `/bridge` (`wallet_addEthereumChain` plus
@@ -414,6 +433,6 @@ Why the launcher exists, given `@tenkeylabs/dappwright` against MM 13.17:
 ## Test wallet
 
 `FAUCET_PRIVATE_KEY` in `.env` is the key for `0x7502e2fcD1416648e4F2392B8F274C7f1e5b1081`,
-the same wallet the live `/faucet` route drips from and the Nova Cidade batch poster.
-Automated tests deplete it, and an empty Sepolia balance stops batch posting. Check its
-balance before and after a test run.
+the same wallet the live `/faucet` route drips from. Automated tests deplete it: check its
+L2 and Sepolia balances before and after a test run. On Arbitrum Sepolia it is still the
+L3's batch poster, so never drain it there.

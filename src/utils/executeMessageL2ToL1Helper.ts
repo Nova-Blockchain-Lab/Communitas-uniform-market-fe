@@ -61,14 +61,14 @@ export const DEPOSIT_STATUS: Record<EthDepositMessageStatus, BridgeStatus> = {
     [EthDepositMessageStatus.DEPOSITED]: "completed",
 };
 
-/** State of the Nova Cidade to Arbitrum Sepolia message created by `txHash`. */
+/** State of the Nova Cidade to Ethereum Sepolia message created by `txHash`. */
 export async function getOutgoingMessageState(txHash: string) {
     const receipt = new ChildTransactionReceipt(await l2Provider.getTransactionReceipt(txHash));
     const [message] = await receipt.getChildToParentMessages(l1Provider);
     return message.status(l2Provider);
 }
 
-/** Execute a confirmed withdrawal on the parent chain. The signer must be on Arbitrum Sepolia. */
+/** Execute a confirmed withdrawal on the parent chain. The signer must be on Ethereum Sepolia. */
 export async function executeWithdrawal(txHash: string, signer: Signer) {
     const receipt = new ChildTransactionReceipt(await l2Provider.getTransactionReceipt(txHash));
     const [message] = await receipt.getChildToParentMessages(signer);
@@ -97,10 +97,12 @@ async function getOutgoingMessagesFromEventLogs(receiver: string) {
     );
 }
 
-/** NFTs `owner` sent from Nova Cidade that are not yet executed on Arbitrum Sepolia. */
+/** NFTs `owner` sent from Nova Cidade that are not yet executed on Ethereum Sepolia. */
 export async function getPendingOutgoingNftsFromEventLogs(owner: string): Promise<NFTDataWithStatus[]> {
-    const nftOnParent = contractAddresses[baseChain.id].CommunitasNFT.General;
-    const nftOnChild = contractAddresses[defaultChain.id].CommunitasNFT.General.toLowerCase();
+    const nftOnParent = contractAddresses[baseChain.id]?.CommunitasNFT?.General;
+    const nftOnChild = contractAddresses[defaultChain.id]?.CommunitasNFT?.General?.toLowerCase();
+    // No NFT entry for one of the chains in constants/addresses.json: nothing to look up.
+    if (!nftOnParent || !nftOnChild) return [];
 
     const pending = (await getOutgoingMessagesFromEventLogs(nftOnParent)).filter(
         ({ state }) => state !== ChildToParentMessageStatus.EXECUTED,
@@ -137,18 +139,36 @@ export async function getETHWithdrawalsInfo(receiver: string): Promise<ETHDeposi
     }));
 }
 
+// About 26 days of Ethereum Sepolia blocks (12 s each), read in chunks: public Sepolia RPCs
+// cap eth_getLogs ranges (PublicNode 50,000 blocks, Tenderly 1,400) and PublicNode keeps only
+// about the last 10,000 blocks of logs.
+const DEPOSIT_WINDOW_BLOCKS = 190_000;
+const DEPOSIT_CHUNK_BLOCKS = 5_000;
+
 /**
- * ETH deposits to `receiver` through the Nova Cidade inbox over about the last 26 days
- * (~4 Arbitrum Sepolia blocks per second). The public Arbitrum RPC rejects eth_getLogs
- * spanning more than 10,000,000 blocks, so the window stays under that.
+ * ETH deposits to `receiver` through the Nova Cidade inbox over about the last 26 days.
+ * Chunks are read newest first and the scan stops at the first one the RPC refuses, so a
+ * pruned public RPC still shows the most recent deposits.
  */
 export async function getETHDepositsInfo(receiver: string): Promise<ETHDepositOrWithdrawalMessage[]> {
-    const fromBlock = (await l1Provider.getBlockNumber()) - 9_000_000;
-    const events = await new EventFetcher(l1Provider).getEvents(
-        Inbox__factory,
-        (contract) => contract.filters.InboxMessageDelivered(),
-        { fromBlock, toBlock: "latest", address: outputInfo.coreContracts.inbox },
-    );
+    const head = await l1Provider.getBlockNumber();
+    const fetcher = new EventFetcher(l1Provider);
+    const chunks = [];
+    for (let to = head; to > head - DEPOSIT_WINDOW_BLOCKS; to -= DEPOSIT_CHUNK_BLOCKS) {
+        try {
+            chunks.push(
+                await fetcher.getEvents(Inbox__factory, (contract) => contract.filters.InboxMessageDelivered(), {
+                    fromBlock: Math.max(0, to - DEPOSIT_CHUNK_BLOCKS + 1),
+                    toBlock: to,
+                    address: outputInfo.coreContracts.inbox,
+                }),
+            );
+        } catch (err) {
+            if (to === head) throw err;
+            break;
+        }
+    }
+    const events = chunks.flat();
 
     // An ETH deposit's message data is the packed (destination, value), so the first 20 bytes
     // are the receiving address.

@@ -10,7 +10,7 @@ import {
 } from "@/utils/executeMessageL2ToL1Helper";
 
 /**
- * Status of a Nova Cidade to Arbitrum Sepolia withdrawal (ETH or NFT), polled every minute,
+ * Status of a Nova Cidade to Ethereum Sepolia withdrawal (ETH or NFT), polled every minute,
  * plus the claim action. Shared by the bridge history and the NFT tab; react-query keys
  * by hash, so two components showing the same withdrawal share one poll.
  */

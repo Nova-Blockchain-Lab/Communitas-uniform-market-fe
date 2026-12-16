@@ -97,9 +97,9 @@ export const BridgeBox: React.FC = () => {
 
   const hasEnoughBalance = originBalance !== undefined && originBalance >= depositAmount;
   const showInsufficientBalance = !hasEnoughBalance && depositAmount > ZERO && originBalance !== undefined;
-  const estimatedTime = isDeposit ? "~10 min" : "~1 hour";
-  const originNetworkName = isDeposit ? "Arbitrum" : "Nova Cidade";
-  const destinationNetworkName = isDeposit ? "Nova Cidade" : "Arbitrum";
+  const estimatedTime = isDeposit ? "~1 min" : "~2 hours";
+  const originNetworkName = isDeposit ? "Sepolia" : "Nova Cidade";
+  const destinationNetworkName = isDeposit ? "Nova Cidade" : "Sepolia";
   const directionLabel = isDeposit ? "Deposit" : "Withdraw";
   const ethNum = parseFloat(inputDisplayValue);
   const eurValue = ethPrice && !isNaN(ethNum) ? (ethNum * ethPrice).toFixed(2) : "";

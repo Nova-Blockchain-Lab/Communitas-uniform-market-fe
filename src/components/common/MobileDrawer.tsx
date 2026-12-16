@@ -1,13 +1,14 @@
 import React, { useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, type PanInfo } from "motion/react";
-import { X, ArrowRight, Droplets, Zap, Wallet } from "lucide-react";
+import { X, ArrowRight, Droplets, History, Zap, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useAccount } from "wagmi";
 
 import { tabs, type TabItem } from "./Slider";
 import RegionDropdownList from "./RegionDropdownList";
 import { truncateAddress } from "@/utils/dateHelpers";
+import { LEGACY_URL } from "@/config/constants";
 
 interface MobileDrawerProps {
   isOpen: boolean;
@@ -314,7 +315,7 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
               <RegionDropdownList />
             </div>
 
-            {/* Bridge & Faucet links */}
+            {/* Bridge, Faucet & v1 archive links */}
             <div
               className="px-5 py-4 shrink-0 space-y-2"
               style={{ borderTop: "1px solid var(--color-border)" }}
@@ -355,6 +356,26 @@ const MobileDrawer: React.FC<MobileDrawerProps> = ({
                 <Droplets size={14} />
                 Faucet
               </Link>
+              <a
+                href={LEGACY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClose}
+                className="
+                  flex items-center justify-center gap-2 w-full
+                  px-4 py-3 min-h-[48px]
+                  text-amber-400 text-sm font-medium
+                  rounded-lg border border-amber-500/20
+                  bg-amber-500/[0.08]
+                  hover:bg-amber-500/[0.15] hover:border-amber-500/30
+                  active:scale-[0.98]
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50
+                  transition-all duration-200
+                "
+              >
+                <History size={14} />
+                v1 archive
+              </a>
             </div>
           </motion.div>
         </>

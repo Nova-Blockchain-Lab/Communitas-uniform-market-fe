@@ -297,7 +297,7 @@ const NFTBox: React.FC = () => {
                   }
                 `}
               >
-                <span className="truncate">L1 (Arbitrum)</span>
+                <span className="truncate">L1 (Sepolia)</span>
                 <span
                   className={`
                   inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0
@@ -406,7 +406,7 @@ const NFTBox: React.FC = () => {
                   transition={{ duration: 0.15 }}
                 >
                   <CardSection
-                    title={`${isL2 ? "Nova Cidade" : "Arbitrum"} Collection`}
+                    title={`${isL2 ? "Nova Cidade" : "Sepolia"} Collection`}
                   >
                     <div className={gridClasses}>
                       {sortedNfts.map((nft, index) => (
@@ -422,7 +422,7 @@ const NFTBox: React.FC = () => {
                           layout
                         >
                           <NFTCard
-                            isL3={isL2}
+                            isL2={isL2}
                             nft={nft}
                             refetchNFTs={refetchAll}
                           />
