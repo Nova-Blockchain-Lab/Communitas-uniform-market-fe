@@ -169,7 +169,7 @@ export default function Faucet() {
               Request ETH
             </span>
             <span className="ml-auto text-[11px] text-gray-600 font-mono">
-              0.01 L2 + 0.0015 Sepolia / request
+              0.001 L2 + 0.0015 Sepolia / request
             </span>
           </div>
 
@@ -274,7 +274,7 @@ export default function Faucet() {
                       <p className="text-[11px] sm:text-xs text-gray-500 leading-relaxed">
                         Each request sends{" "}
                         <span className="text-gray-400 font-medium">
-                          0.01 ETH
+                          0.001 ETH
                         </span>{" "}
                         on Nova Cidade L2 for the market tests, and{" "}
                         <span className="text-gray-400 font-medium">

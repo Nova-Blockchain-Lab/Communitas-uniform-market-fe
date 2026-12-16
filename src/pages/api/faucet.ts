@@ -21,13 +21,13 @@ const NOVA_EXPLORER = novaCidade.blockExplorers.default.url.replace(/\/$/, "");
 
 /* ── Amounts ── */
 // Nova Cidade L2: covers every market test (bids, asks, claims, clearing).
-const FAUCET_AMOUNT_NOVA = "0.01";
+const FAUCET_AMOUNT_NOVA = "0.001";
 // Ethereum Sepolia: covers the two bridge-dependent tests (deposit + withdrawal
 // claim). 0.001 ETH bridges across and ~0.0005 ETH covers gas on both legs.
 const FAUCET_AMOUNT_SEPOLIA = "0.0015";
 
 // Stop if the faucet wallet runs too low on either chain.
-const MIN_BALANCE_NOVA = parseEther("0.02");
+const MIN_BALANCE_NOVA = parseEther("0.002");
 const MIN_BALANCE_SEPOLIA = parseEther("0.003");
 
 export default async function handler(
