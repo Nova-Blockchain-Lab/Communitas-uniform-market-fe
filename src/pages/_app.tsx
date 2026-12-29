@@ -6,7 +6,6 @@ import { WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createAppKit } from "@reown/appkit/react";
 import type { AppKitNetwork } from "@reown/appkit/networks";
-import { Analytics } from "@vercel/analytics/react";
 import { Toaster } from "react-hot-toast";
 
 import { wagmiAdapter, wagmiConfig, projectId, metadata, networks } from "@/config/wagmi";
@@ -65,7 +64,6 @@ export default function App({ Component, pageProps }: AppProps) {
       <WagmiProvider config={wagmiConfig}>
         <QueryClientProvider client={queryClient}>
           <AppProvider>
-            <Analytics />
             <Toaster
               position="top-right"
               toastOptions={{

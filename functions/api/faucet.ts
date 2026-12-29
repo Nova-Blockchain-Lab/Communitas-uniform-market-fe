@@ -1,4 +1,3 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import {
   createPublicClient,
   createWalletClient,
@@ -9,12 +8,12 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
-import { novaCidadeMainnet as novaCidade, SEPOLIA_PRIORITY_FEE, SEPOLIA_PUBLIC_RPC } from "@/config/chains";
+import { novaCidadeMainnet as novaCidade, SEPOLIA_PRIORITY_FEE, SEPOLIA_PUBLIC_RPC } from "../../src/config/chains";
 
 /* ── Ethereum Sepolia (parent chain, server-side) ──
  * Server-only var: a server request carries no Origin header, so the browser's
  * domain-restricted key would be rejected here. Unset: the public RPC. */
-const sepoliaRpc = process.env.SEPOLIA_RPC_URL || SEPOLIA_PUBLIC_RPC;
+const sepoliaRpcUrl = (env: Env) => env.SEPOLIA_RPC_URL || SEPOLIA_PUBLIC_RPC;
 
 const SEPOLIA_EXPLORER = "https://sepolia.etherscan.io";
 const NOVA_EXPLORER = novaCidade.blockExplorers.default.url.replace(/\/$/, "");
@@ -30,34 +29,32 @@ const FAUCET_AMOUNT_SEPOLIA = "0.0015";
 const MIN_BALANCE_NOVA = parseEther("0.002");
 const MIN_BALANCE_SEPOLIA = parseEther("0.003");
 
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+type Env = { FAUCET_PASSWORD?: string; FAUCET_PRIVATE_KEY?: string; SEPOLIA_RPC_URL?: string };
 
-  const { address, password } = req.body as {
+const reply = (status: number, body: object) => Response.json(body, { status });
+
+// Cloudflare Pages Function. POST only: any other method gets the 404 page.
+export async function onRequestPost({ request, env }: { request: Request; env: Env }) {
+  const { address, password } = ((await request.json().catch(() => null)) ?? {}) as {
     address?: string;
     password?: string;
   };
 
   /* ── Validate env ── */
-  const faucetPassword = process.env.FAUCET_PASSWORD;
-  const faucetPrivateKey = process.env.FAUCET_PRIVATE_KEY;
+  const faucetPassword = env.FAUCET_PASSWORD;
+  const faucetPrivateKey = env.FAUCET_PRIVATE_KEY;
 
   if (!faucetPassword || !faucetPrivateKey) {
-    return res.status(500).json({ error: "Faucet not configured" });
+    return reply(500, { error: "Faucet not configured" });
   }
 
   /* ── Validate inputs ── */
   if (!password || password !== faucetPassword) {
-    return res.status(403).json({ error: "Invalid password" });
+    return reply(403, { error: "Invalid password" });
   }
 
   if (!address || !isAddress(address)) {
-    return res.status(400).json({ error: "Invalid wallet address" });
+    return reply(400, { error: "Invalid wallet address" });
   }
 
   const to = address as `0x${string}`;
@@ -70,7 +67,7 @@ export default async function handler(
     );
 
     const novaTransport = http();
-    const sepoliaTransport = http(sepoliaRpc);
+    const sepoliaTransport = http(sepoliaRpcUrl(env));
 
     const novaPublic = createPublicClient({
       chain: novaCidade,
@@ -88,12 +85,12 @@ export default async function handler(
     ]);
 
     if (novaBalance < MIN_BALANCE_NOVA) {
-      return res.status(503).json({
+      return reply(503, {
         error: `Faucet is low on Nova Cidade L2 (${formatEther(novaBalance)} ETH). Please contact the team.`,
       });
     }
     if (sepoliaBalance < MIN_BALANCE_SEPOLIA) {
-      return res.status(503).json({
+      return reply(503, {
         error: `Faucet is low on Ethereum Sepolia (${formatEther(sepoliaBalance)} ETH). Please contact the team.`,
       });
     }
@@ -127,7 +124,7 @@ export default async function handler(
       maxFeePerGas: sepoliaBaseFee * 5n + SEPOLIA_PRIORITY_FEE,
     });
 
-    return res.status(200).json({
+    return reply(200, {
       // Legacy fields (Nova Cidade) kept for backwards compatibility.
       hash: novaHash,
       amount: FAUCET_AMOUNT_NOVA,
@@ -149,6 +146,6 @@ export default async function handler(
   } catch (err: any) {
     const message =
       err?.shortMessage || err?.message || "Transaction failed";
-    return res.status(500).json({ error: message });
+    return reply(500, { error: message });
   }
 }

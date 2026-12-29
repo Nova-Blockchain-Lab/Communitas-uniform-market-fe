@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p out && touch out/moved.txt",
+  "outputDirectory": "out",
+  "redirects": [
+    {
+      "source": "/_next/image",
+      "destination": "https://wattswap.pages.dev/communitas.png",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://wattswap.pages.dev/:path*",
+      "permanent": false
+    }
+  ]
+}

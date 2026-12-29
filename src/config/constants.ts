@@ -9,7 +9,7 @@ export const DECIMALS = 18;
 export const CONFIRMATION_BUFFER_MINUTES = 130;
 
 // Read-only archive of the market on the old Nova Cidade L3 (v1)
-export const LEGACY_URL = "https://communitas-legacy.vercel.app";
+export const LEGACY_URL = "https://wattswap-legacy.pages.dev";
 
 /** Per chain id, per contract name, per region: deployed contract address */
 export const contractAddresses = jsonAddresses as Record<

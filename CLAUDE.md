@@ -4,9 +4,9 @@ Next.js Pages Router app for an on-chain energy bidding market. Buyers post bids
 sellers post asks per hourly delivery slot; the contract clears matched orders. Portugal,
 Spain, Italy and Denmark each have their own `EnergyBiddingMarket` contract on Nova Cidade L2.
 The app also bridges ETH between Ethereum Sepolia (L1) and Nova Cidade L2 via Arbitrum Orbit,
-carries an NFT tab, and serves a `/faucet` route. Deployed at https://wattswap.vercel.app.
+carries an NFT tab, and serves a `/faucet` route. Deployed at https://wattswap.pages.dev.
 The header links to the read-only v1 archive of the old L3 market (`LEGACY_URL`,
-https://communitas-legacy.vercel.app).
+https://wattswap-legacy.pages.dev).
 
 ## Tech stack
 
@@ -24,7 +24,7 @@ https://communitas-legacy.vercel.app).
 ```
 src/
   pages/        _app.tsx (providers, AppKit, fonts, one ErrorBoundary), _document.tsx,
-                index.tsx (tabbed UI), bridge.tsx, faucet.tsx, api/faucet.ts
+                index.tsx (tabbed UI), bridge.tsx, faucet.tsx (all static)
   components/
     market/     BidBox, SellBox, CombinedOrdersBox, ClaimBox, TradeHistoryBox,
                 dashboard/ (EnergyDashboard, BubbleVisualization, HourSelector)
@@ -61,17 +61,25 @@ There are no barrel `index.ts` files: import each module by its path.
 
 ## Commands
 
-Package manager is npm (`package-lock.json`; there is no pnpm lockfile). Node.js 24.x,
-pinned in `package.json` `engines`: Vercel stopped building with Node 20, and `engines`
-overrides the project setting on both Vercel projects (`communitas-bidding-market` serves
-wattswap.vercel.app, `communitas-uniform-market-fe` is a second deploy of the same repo).
+Package manager is npm (`package-lock.json`; there is no pnpm lockfile). Node.js 24.x.
+
+**Hosting (since 29 Dec 2026): Cloudflare Pages project `wattswap`, free plan.** The build is a
+static export (`output: "export"` to `out/`); the only server code is the Pages Function
+`functions/api/faucet.ts`. A push to `main` builds and deploys it
+(`.github/workflows/deploy.yml`, repo secrets `CLOUDFLARE_API_TOKEN`, which can only edit
+Pages, and `CLOUDFLARE_ACCOUNT_ID`, repo variable `NEXT_PUBLIC_PROJECT_ID`). No
+`getServerSideProps`, `pages/api`, middleware or image optimisation: a static export has none.
+The old addresses `wattswap.vercel.app` and `communitas-uniform-market-fe.vercel.app` are
+still two Vercel projects of this repo that only redirect (`vercel.json`). Keep them: the
+project reports link to `wattswap.vercel.app` and the NFT metadata loads its image from it.
+
 Since 12 Dec 2026 `wattswap.novaims.unl.pt` serves the old L3 (explorer and RPC), not this app.
 
 ```bash
 npm install
 npm run dev                # next dev, localhost:3000
 npm run build              # next build --webpack
-npm run start
+npx wrangler pages dev      # serves out/ plus the faucet function (secrets in .dev.vars)
 npm run lint               # eslint .
 ```
 
@@ -123,7 +131,7 @@ newest first, and stops at the first chunk the RPC refuses: on the public RPC it
 about the last 1.5 days. Set a keyed `NEXT_PUBLIC_SEPOLIA_RPC_URL` for the full window. Do
 not read `process.env` for an RPC anywhere else in client code. Next.js only inlines
 `NEXT_PUBLIC_*` into the client bundle, so a plain `process.env.FOO` in client code is
-`undefined` at runtime. `api/faucet.ts` imports `novaCidadeMainnet` from
+`undefined` at runtime. `functions/api/faucet.ts` imports `novaCidadeMainnet` from
 `src/config/chains.ts` rather than redefining it.
 
 The keyed URL is deliberately kept out of the chain definition. AppKit's `switchNetwork`
@@ -143,7 +151,7 @@ and wagmi's injected connector pass `chain.rpcUrls.default.http[0]` to the walle
 | Bridge gas reads (base fee, deposit `estimateGas`) | `gasOverrides` in `SubmitButton` | `l1Provider` for deposits, `l2Provider` for withdrawals, never the wallet |
 | Orbit SDK registration | `providers.ts` at module load | none: `confirmPeriodBlocks` (150, read once from the rollup) lives in `outputInfo.json` |
 | Market trade history (Trades tab, dashboard) | `useTradeData` viem client | Blockscout API (`explorerUrl` + `/api`), falls back to the L2 RPC |
-| Faucet API (server) | `api/faucet.ts` | `SEPOLIA_RPC_URL` (server-only), else PublicNode; L2 via `testnet.novaims.unl.pt` |
+| Faucet API (server) | `functions/api/faucet.ts` | `SEPOLIA_RPC_URL` (server-only), else PublicNode; L2 via `testnet.novaims.unl.pt` |
 | Sending a transaction | the user's wallet | the wallet's own RPC, not the app's |
 
 ### Bridge deposit failed with `-32005 Request is being rate limited` (Aug 2026)
@@ -168,7 +176,7 @@ withdrawal share `gasOverrides()` in `src/components/bridge/SubmitButton.tsx`.
 
 Notes:
 - The browser key is public by design (it ships in the client bundle). Restrict it by domain
-  allowlist in the Alchemy dashboard (`wattswap.vercel.app`, `wattswap.novaims.unl.pt`)
+  allowlist in the Alchemy dashboard (`wattswap.pages.dev`)
   rather than trying to hide it, and never share it with a server: Alchemy rejects requests
   without a matching `Origin` header once a domain allowlist is set, and a shared key lets
   the public bundle exhaust the server's quota. The nitro node and Blockscout's
@@ -183,7 +191,8 @@ Notes:
 
 ## Environment variables
 
-`.env` locally, Vercel project settings in production (see `.env.example`):
+`.env` locally (see `.env.example`). In production the server ones are secrets of the Pages
+project and the `NEXT_PUBLIC_` ones are set in the deploy workflow:
 
 | Variable | Side | Holds |
 |---|---|---|
@@ -194,9 +203,7 @@ Notes:
 | `FAUCET_PRIVATE_KEY` | server | faucet wallet key |
 
 Server-side vars must never carry the `NEXT_PUBLIC_` prefix. The `*ARBITRUM_SEPOLIA_RPC_URL`
-variables of the L3 build are no longer read (neither Vercel project had them set in Dec
-2026). On `communitas-bidding-market` all variables are production-only, so its preview
-builds have no Reown project ID and no faucet.
+variables of the L3 build are no longer read.
 
 Key exposure (Oct 2026): the old Alchemy key (`4Thn...`) was served in the client bundle via
 `NEXT_PUBLIC_INFURA_RPC` and was also committed in `.env` in `5336860` (on the public remote
@@ -206,9 +213,9 @@ burned. Older remote branches still track a `.env` holding only `NEXT_PUBLIC_PRO
 
 ## Faucet (`/faucet`)
 
-- Page `src/pages/faucet.tsx`, API `src/pages/api/faucet.ts`.
+- Page `src/pages/faucet.tsx`, API `functions/api/faucet.ts`.
 - Each request sends two transactions from the same wallet
-  (`0x7502e2fcD1416648e4F2392B8F274C7f1e5b1081`, same key in both Vercel projects):
+  (`0x7502e2fcD1416648e4F2392B8F274C7f1e5b1081`, secret of the Pages project):
   0.01 ETH on Nova Cidade L2 (`FAUCET_AMOUNT_NOVA`), which covers all market tests, and
   0.0015 ETH on Ethereum Sepolia (`FAUCET_AMOUNT_SEPOLIA`), which covers the two
   bridge-dependent tests (TC09.01 deposit and the withdrawal claim): 0.001 ETH to bridge
@@ -405,7 +412,7 @@ import { openMM, driveMM, shadowClick } from '/home/USER/.cache/wattswap-test/mm
 
 const { context, mmExtensionId, close } = await openMM();
 const page = await context.newPage();
-await page.goto('https://wattswap.vercel.app');     // already connected
+await page.goto('https://wattswap.pages.dev');     // already connected
 await driveMM(context, 'tx-confirm');               // approves any open MM popup
 await close();
 ```
