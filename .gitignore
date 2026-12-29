@@ -42,3 +42,6 @@ next-env.d.ts
 # media
 *.mp4
 *.webm
+# cloudflare
+.wrangler/
+.dev.vars

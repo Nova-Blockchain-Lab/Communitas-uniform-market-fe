@@ -1,13 +1,15 @@
 # WattSwap frontend (Communitas-uniform-market-fe)
 
 **Branch `legacy-l3`: permanent read-only archive of COMMUNITAS v1 on the Nova Cidade L3.
-Never merge it into main.** Served by Vercel project `communitas-legacy`
-(https://communitas-legacy.vercel.app), production branch `legacy-l3`. Differences from main
+Never merge it into main.** Served by the Cloudflare Pages project
+`wattswap-legacy` (https://wattswap-legacy.pages.dev) as a static export; a push to `legacy-l3`
+deploys it (`.github/workflows/deploy.yml`). `communitas-legacy.vercel.app` only redirects there
+(`vercel.json`). Differences from main
 (Dec 2026, when main moved to the Nova Cidade L2): every L3 URL points at
 `https://wattswap.novaims.unl.pt/` (RPC on POST, Blockscout explorer and `/api`, `/api/v2`),
 a fixed archive banner in `_app.tsx` (height `--banner-height` in `globals.css`, which also
 offsets `body` and `header`), "v1 archive" page titles, and the faucet is closed:
-`/api/faucet` returns 410, `/faucet` shows a notice, the faucet links are gone. The rest of
+there is no `/api/faucet`, `/faucet` shows a notice, the faucet links are gone. The rest of
 this file describes main as it was at the fork; the faucet section is history.
 
 Next.js Pages Router app for an on-chain energy bidding market. Buyers post bids and

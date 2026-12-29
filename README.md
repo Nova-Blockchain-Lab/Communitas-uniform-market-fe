@@ -1,6 +1,6 @@
 # WattSwap
 
-Frontend for the COMMUNITAS energy market, deployed at https://wattswap.vercel.app.
+Frontend for the COMMUNITAS energy market, deployed at https://wattswap.pages.dev.
 
 Buyers place bids and sellers place asks for hourly delivery slots on an
 `EnergyBiddingMarket` contract per region (Portugal, Spain, Italy, Denmark). The

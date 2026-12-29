@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p out && touch out/moved.txt",
+  "outputDirectory": "out",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://wattswap-legacy.pages.dev/:path*",
+      "permanent": false
+    }
+  ]
+}

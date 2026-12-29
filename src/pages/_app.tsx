@@ -6,7 +6,6 @@ import { WagmiProvider } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createAppKit } from "@reown/appkit/react";
 import type { AppKitNetwork } from "@reown/appkit/networks";
-import { Analytics } from "@vercel/analytics/react";
 import { Toaster } from "react-hot-toast";
 
 import { wagmiAdapter, wagmiConfig, projectId, metadata, networks } from "@/config/wagmi";
@@ -65,8 +64,8 @@ export default function App({ Component, pageProps }: AppProps) {
           Archive: COMMUNITAS v1 on the Nova Cidade L3.
           <span className="hidden lg:inline"> This page shows the history of the first deployment.</span>{" "}
           The live markets are at{" "}
-          <a href="https://wattswap.vercel.app" className="font-semibold underline">
-            wattswap.vercel.app
+          <a href="https://wattswap.pages.dev" className="font-semibold underline">
+            wattswap.pages.dev
           </a>
         </p>
       </div>
@@ -80,7 +79,6 @@ export default function App({ Component, pageProps }: AppProps) {
       <WagmiProvider config={wagmiConfig}>
         <QueryClientProvider client={queryClient}>
           <AppProvider>
-            <Analytics />
             <Toaster
               position="top-right"
               toastOptions={{

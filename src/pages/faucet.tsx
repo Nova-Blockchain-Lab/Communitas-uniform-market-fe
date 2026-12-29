@@ -16,8 +16,8 @@ export default function Faucet() {
           <h1 className="text-lg font-semibold text-white mb-2">Faucet closed</h1>
           <p>
             The Nova Cidade L3 faucet no longer exists. The live markets are at{" "}
-            <a href="https://wattswap.vercel.app" className="text-cyan-400 underline">
-              wattswap.vercel.app
+            <a href="https://wattswap.pages.dev" className="text-cyan-400 underline">
+              wattswap.pages.dev
             </a>
             .
           </p>
