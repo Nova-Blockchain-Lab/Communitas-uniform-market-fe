@@ -6,8 +6,8 @@
   "outputDirectory": "out",
   "redirects": [
     {
-      "source": "/:path*",
-      "destination": "https://wattswap-legacy.pages.dev/:path*",
+      "source": "/(.*)",
+      "destination": "https://wattswap-legacy.pages.dev/$1",
       "permanent": false
     }
   ]
